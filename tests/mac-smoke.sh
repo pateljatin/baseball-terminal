@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# mac-smoke.sh — run after setup/mac-setup.sh: opens shells the way a new terminal would
+
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+status=0
+
+# check <label> <required text> <command...>
+check() {
+  local label="$1" want="$2" out
+  shift 2
+  out=$("$@" 2>&1 </dev/null)
+  if echo "$out" | grep -q -- "$want" &&
+    ! echo "$out" | grep -q -E 'command not found|no such file|Warning:|No theme named|parse error'; then
+    echo "PASS  $label"
+  else
+    echo "FAIL  $label"
+    echo "$out" | sed 's/^/      /'
+    status=1
+  fi
+}
+
+cd "$HOME" || exit 1
+export TERM=xterm-256color
+
+# A second team whose files use its own prefix
+rm -rf "$REPO/teams/test-team"
+cp -r "$REPO/teams/seattle-mariners" "$REPO/teams/test-team"
+for f in "$REPO"/teams/test-team/themes/mariners-*; do
+  mv "$f" "${f/mariners-/test-team-}"
+done
+
+check "zsh: new window loads a theme" '^Theme: ' zsh -ic 'true'
+check "zsh: theme list" 'mariners-steelheads' zsh -ic 'list-themes'
+check "zsh: manual switch" 'Theme switched to: mariners-steelheads' zsh -ic 'set-theme mariners-steelheads'
+check "zsh: tab completion registered" 'COMPLETION=_set_theme_completions' zsh -ic 'print "COMPLETION=${_comps[set-theme]}"'
+check "zsh: non-English locale" '^Theme: ' env LC_ALL=es_ES.UTF-8 zsh -ic 'true'
+check "zsh: second team" '^Theme: ' env TEAM=test-team zsh -fc "source '$REPO/scripts/auto-theme.sh'"
+check "bash: loads a theme" '^Theme: ' bash -c "source '$REPO/scripts/auto-theme.sh'"
+
+# Every theme must render a prompt
+for f in "$REPO"/teams/seattle-mariners/themes/*.omp.json; do
+  check "renders $(basename "$f")" '.' oh-my-posh print primary --config "$f"
+done
+
+rm -rf "$REPO/teams/test-team"
+exit $status
