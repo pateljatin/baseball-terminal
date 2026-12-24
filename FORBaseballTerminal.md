@@ -42,7 +42,7 @@ Profile → `scripts/auto-theme.ps1` or `.sh` → weekday → role → `teams/$T
 The script checks that the file exists in your team folder and runs `oh-my-posh init` again with it. It lasts for that shell only.
 
 **You open a pull request.**
-`validate` finds the team folders that changed and checks each: exactly five theme files, `claude-inspired.omp.json` present, valid JSON, uppercase hex, a `_terminal_background` field, and a team README. If no team changed it passes. A second workflow labels team pull requests.
+`validate` finds the team folders that changed and checks each: exactly five theme files with the endings the scripts look for, `claude-inspired.omp.json` unchanged from the Mariners copy, valid JSON, uppercase hex, a `_terminal_background` field, and a team README. If no team changed it passes. A second workflow labels team pull requests.
 
 Because your profile points into the clone, a `git pull` is all it takes to get new themes. Moving or deleting the clone breaks your prompt.
 
@@ -81,6 +81,8 @@ Because your profile points into the clone, a `git pull` is all it takes to get 
 
 **Every new Mac window printed an error.** A stock macOS `.zshrc` never loads zsh's completion system, so `compdef` did not exist. Separately, a non-English locale made `date` return day names the schedule did not recognize. Both showed up the first time the setup ran on a real Mac in GitHub Actions.
 
+**Windows setup did not run on the built-in PowerShell.** PowerShell 5.1 reads a file without a byte-order mark in the old Windows code page, where part of a long dash turns into a quotation mark. Keep the `.ps1` files saved as UTF-8 with BOM.
+
 ## Technologies Unpacked
 
 - **Oh My Posh:** a prompt engine. A theme is a list of segments (path, git, Node, Python), each with colors and a template. It redraws the prompt; it does not color the rest of the terminal.
@@ -99,10 +101,6 @@ Because your profile points into the clone, a `git pull` is all it takes to get 
 
 These were found by reading the code and are **not fixed**.
 
-- **CI checks less than the contributing guide says.** It does not check the filename endings the scripts rely on, or that `claude-inspired.omp.json` is unchanged.
-- **`claude-inspired` carries Mariners navy.** Other teams are told to keep it as is.
-- **The statusline template likely does nothing.** `claude/settings.json` does not mention `ccstatusline` or set the `statusLine` key Claude Code reads, and setup does not install `ccstatusline`.
-- **The web preview shows a path setup never creates** (`~/.baseball-terminal/...`).
 - **The theme is chosen when the shell starts.** A window left open past midnight keeps yesterday's.
 
 ## What We'd Do Differently

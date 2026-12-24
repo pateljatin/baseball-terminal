@@ -28,6 +28,9 @@ baseball-terminal/
     mac-setup.sh         # One-shot Mac bootstrap
   claude/
     settings.json        # Claude Code statusline config (ccstatusline)
+  tests/
+    mac-smoke.sh         # Run by CI on macOS after mac-setup.sh
+  FORBaseballTerminal.md # Plain-language tour of the project
   CLAUDE.md
   README.md
   LICENSE

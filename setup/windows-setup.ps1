@@ -1,4 +1,4 @@
-# windows-setup.ps1 — One-shot bootstrap for baseball-terminal on Windows
+﻿# windows-setup.ps1 — One-shot bootstrap for baseball-terminal on Windows
 # Run once to install dependencies and wire up your profile.
 
 param(

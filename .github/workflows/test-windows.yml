@@ -1,0 +1,34 @@
+name: Test Windows Scripts
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - 'setup/**'
+      - '.github/workflows/test-windows.yml'
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # shell: powershell is Windows PowerShell 5.1, the version built into Windows
+      - name: Parse the scripts
+        shell: powershell
+        run: |
+          $failed = $false
+          foreach ($file in 'scripts\auto-theme.ps1', 'setup\windows-setup.ps1') {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file).Path, [ref]$null, [ref]$errors)
+            foreach ($e in $errors) { Write-Host "${file}:$($e.Extent.StartLineNumber) $($e.Message)"; $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Load the theme script
+        shell: powershell
+        run: |
+          function oh-my-posh { '$null' }
+          . .\scripts\auto-theme.ps1
+          if (-not (Test-Path $ThemePath)) { Write-Host "No theme file for today: $ThemePath"; exit 1 }
+          List-Themes

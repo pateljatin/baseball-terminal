@@ -38,17 +38,7 @@ jobs:
               continue
             fi
 
-            # Check all 5 required theme files exist
-            required_files=(
-              "claude-inspired.omp.json"
-              "${team}-classic.omp.json"
-              "${team}-city-connect.omp.json"
-              "${team}-steelheads.omp.json"
-              "${team}-nw-green.omp.json"
-            )
-
-            # Handle team slugs with city names (e.g. seattle-mariners -> mariners)
-            # Also check with full slug as prefix
+            # List the theme files
             for file in "$theme_dir"/*.omp.json; do
               basename "$file"
             done | sort > /tmp/actual_themes.txt
@@ -63,11 +53,23 @@ jobs:
               status=1
             fi
 
-            # claude-inspired.omp.json must exist
+            # claude-inspired.omp.json must exist, unchanged from the reference team
             if [ ! -f "$theme_dir/claude-inspired.omp.json" ]; then
               echo "::error::Missing required file: $theme_dir/claude-inspired.omp.json"
               status=1
+            elif ! cmp -s "$theme_dir/claude-inspired.omp.json" teams/seattle-mariners/themes/claude-inspired.omp.json; then
+              echo "::error::$theme_dir/claude-inspired.omp.json differs from the Seattle Mariners copy"
+              status=1
             fi
+
+            # The auto-theme scripts find each theme by how its filename ends
+            for role in classic nw-green city-connect steelheads; do
+              count=$(grep -c -- "-$role\.omp\.json$" /tmp/actual_themes.txt || true)
+              if [ "$count" -ne 1 ]; then
+                echo "::error::Expected one file ending -$role.omp.json in $theme_dir, found $count"
+                status=1
+              fi
+            done
 
             # Validate each JSON file
             for json_file in "$theme_dir"/*.omp.json; do

@@ -11,7 +11,7 @@ inspired by the Mariners uniform rotation, plus Claude-inspired alternates.
 | NW Green | `mariners-nw-green.omp.json` | NW Green alternate | `#003333` |
 | City Connect | `mariners-city-connect.omp.json` | City Connect | `#1B3A8C` |
 | Steelheads | `mariners-steelheads.omp.json` | Steelheads Negro League throwback | `#1A1A1A` |
-| Claude Inspired | `claude-inspired.omp.json` | Claude brand collab | `#F4F3EE` |
+| Claude Inspired | `claude-inspired.omp.json` | Claude brand collab | `#1C1410` |
 
 ## Day-of-Week Schedule
 
@@ -38,7 +38,7 @@ inspired by the Mariners uniform rotation, plus Claude-inspired alternates.
 | Amarillo | `#D4A017` | City Connect dark accent |
 | Steelheads Black | `#1A1A1A` | Steelheads terminal BG |
 | Claude Crail | `#C15F3C` | Claude theme primary |
-| Claude Pampas | `#F4F3EE` | Claude theme BG |
+| Claude Pampas | `#F4F3EE` | Claude theme text |
 | Claude Cloudy | `#B1ADA1` | Claude theme secondary |
 
 ## Color Sources
@@ -56,5 +56,5 @@ If you cloned the repo and just want the Mariners setup:
 .\setup\windows-setup.ps1 -Team seattle-mariners
 
 # Mac
-./setup/mac-setup.sh seattle-mariners
+bash setup/mac-setup.sh seattle-mariners
 ```
