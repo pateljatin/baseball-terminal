@@ -1,0 +1,24 @@
+name: Test Mac Setup
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - 'setup/**'
+      - 'tests/**'
+      - 'teams/**'
+      - '.github/workflows/test-mac.yml'
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    env:
+      SHELL: /bin/zsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the Mac setup script
+        run: bash setup/mac-setup.sh
+
+      - name: Open shells and check themes
+        run: bash tests/mac-smoke.sh
