@@ -37,6 +37,12 @@ check "zsh: non-English locale" '^Theme: ' env LC_ALL=es_ES.UTF-8 zsh -ic 'true'
 check "zsh: second team" '^Theme: ' env TEAM=test-team zsh -fc "source '$REPO/scripts/auto-theme.sh'"
 check "bash: loads a theme" '^Theme: ' bash -c "source '$REPO/scripts/auto-theme.sh'"
 
+# Re-running setup with another team must switch to it
+bash "$REPO/setup/mac-setup.sh" test-team >/dev/null 2>&1
+check "setup rerun switches team" '^Theme: ' zsh -ic 'true'
+check "setup rerun uses the new team" 'test-team-steelheads' zsh -ic 'list-themes'
+bash "$REPO/setup/mac-setup.sh" seattle-mariners >/dev/null 2>&1
+
 # Every theme must render a prompt
 for f in "$REPO"/teams/seattle-mariners/themes/*.omp.json; do
   check "renders $(basename "$f")" '.' oh-my-posh print primary --config "$f"

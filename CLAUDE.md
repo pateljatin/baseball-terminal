@@ -28,6 +28,9 @@ baseball-terminal/
     mac-setup.sh         # One-shot Mac bootstrap
   claude/
     settings.json        # Claude Code statusline config (ccstatusline)
+  tests/
+    mac-smoke.sh         # Run by CI on macOS after mac-setup.sh
+  FORBaseballTerminal.md # Plain-language tour of the project
   CLAUDE.md
   README.md
   LICENSE
@@ -83,7 +86,7 @@ Each .omp.json file must include:
 ## Adding a New Team
 1. Create teams/<team-slug>/ folder
 2. Copy teams/seattle-mariners/ as template
-3. Update all hex colors in the 5 theme JSON files
+3. Update the hex colors in the 4 team theme files; leave claude-inspired.omp.json unchanged (CI compares it)
 4. Update teams/<team-slug>/README.md with team name and color sources
 5. Do not modify shared scripts/ or setup/ — they are team-agnostic
 

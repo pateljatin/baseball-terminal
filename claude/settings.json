@@ -1,8 +1,7 @@
 {
-  "permissions": {},
-  "preferences": {
-    "statusline": {
-      "enabled": true
-    }
+  "statusLine": {
+    "type": "command",
+    "command": "npx -y ccstatusline@2.2.34",
+    "padding": 0
   }
 }

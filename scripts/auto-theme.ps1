@@ -1,4 +1,4 @@
-# auto-theme.ps1 — Day-of-week Oh My Posh theme switcher (Windows PowerShell)
+﻿# auto-theme.ps1 — Day-of-week Oh My Posh theme switcher (Windows PowerShell)
 # Reads $env:TEAM to locate the correct teams/ subfolder.
 # Source this in your $PROFILE to auto-switch on every new shell.
 
