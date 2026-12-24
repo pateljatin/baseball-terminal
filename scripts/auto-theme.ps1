@@ -12,18 +12,27 @@ $ThemeDir = Join-Path $PSScriptRoot "..\teams\$($env:TEAM)\themes"
 
 # Day-of-week schedule (matches real uniform rotation)
 $ThemeMap = @{
-  "Monday"    = "mariners-classic"
+  "Monday"    = "classic"
   "Tuesday"   = "claude-inspired"
-  "Wednesday" = "mariners-classic"
-  "Thursday"  = "mariners-nw-green"
-  "Friday"    = "mariners-city-connect"
+  "Wednesday" = "classic"
+  "Thursday"  = "nw-green"
+  "Friday"    = "city-connect"
   "Saturday"  = "claude-inspired"
-  "Sunday"    = "mariners-steelheads"
+  "Sunday"    = "steelheads"
+}
+
+# Find the team's theme for a role. Files are <prefix>-<role>, except claude-inspired
+function Get-ThemeName {
+  param([string]$Role)
+  if ($Role -eq "claude-inspired") { return $Role }
+  $File = Get-ChildItem $ThemeDir -Filter "*-$Role.omp.json" -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($File) { return $File.Name -replace '\.omp\.json$' }
+  return "*-$Role"
 }
 
 # Select theme by day
 $Today = (Get-Date).DayOfWeek.ToString()
-$ThemeName = $ThemeMap[$Today]
+$ThemeName = Get-ThemeName $ThemeMap[$Today]
 $ThemePath = Join-Path $ThemeDir "$ThemeName.omp.json"
 
 # Apply the theme
@@ -50,18 +59,23 @@ function Set-Theme {
 function List-Themes {
   Write-Host ""
   Write-Host "  baseball-terminal — $env:TEAM themes" -ForegroundColor Cyan
-  Write-Host "  ─────────────────────────────────────────────────────" -ForegroundColor DarkGray
-  Write-Host "  Name                       Day       Vibe" -ForegroundColor DarkGray
-  Write-Host "  ─────────────────────────────────────────────────────" -ForegroundColor DarkGray
-  Write-Host "  claude-inspired            Tue+Sat   Terra cotta, warm dark" -ForegroundColor Yellow
-  Write-Host "  mariners-classic           Mon+Wed   Navy + NW Green" -ForegroundColor Yellow
-  Write-Host "  mariners-nw-green          Thu       Deep teal" -ForegroundColor Yellow
-  Write-Host "  mariners-city-connect      Fri 🔱    Rush Blue + Gold" -ForegroundColor Yellow
-  Write-Host "  mariners-steelheads        Sun       Steelheads Negro League throwback (black + off-white)" -ForegroundColor Yellow
-  Write-Host "  ─────────────────────────────────────────────────────" -ForegroundColor DarkGray
+  Write-Host "  ─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
+  Write-Host "  Name                               Day       Uniform" -ForegroundColor DarkGray
+  Write-Host "  ─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
+  $Rows = @(
+    @("claude-inspired", "Tue+Sat", "Claude collab"),
+    @("classic",         "Mon+Wed", "Home uniform"),
+    @("nw-green",        "Thu",     "Alternate uniform"),
+    @("city-connect",    "Fri",     "City Connect"),
+    @("steelheads",      "Sun",     "Sunday throwback")
+  )
+  foreach ($Row in $Rows) {
+    Write-Host ("  {0,-34} {1,-9} {2}" -f (Get-ThemeName $Row[0]), $Row[1], $Row[2]) -ForegroundColor Yellow
+  }
+  Write-Host "  ─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
   Write-Host "  Today ($((Get-Date).DayOfWeek)): $ThemeName" -ForegroundColor Green
   Write-Host ""
-  Write-Host "  Usage: Set-Theme <name>   e.g. Set-Theme mariners-city-connect" -ForegroundColor DarkGray
+  Write-Host "  Usage: Set-Theme <name>   e.g. Set-Theme $(Get-ThemeName 'city-connect')" -ForegroundColor DarkGray
   Write-Host ""
 }
 

@@ -114,15 +114,15 @@ $ list-themes                              # Zsh / Bash
 
 ```
   baseball-terminal — seattle-mariners themes
-  ─────────────────────────────────────────────────────
-  Name                       Day       Vibe
-  ─────────────────────────────────────────────────────
-  claude-inspired            Tue+Sat   Terra cotta, warm dark
-  mariners-classic           Mon+Wed   Navy + NW Green
-  mariners-nw-green          Thu       Deep teal
-  mariners-city-connect      Fri       Rush Blue + Gold
-  mariners-steelheads        Sun       Steelheads Negro League throwback (black + off-white)
-  ─────────────────────────────────────────────────────
+  ─────────────────────────────────────────────────────────────
+  Name                               Day       Uniform
+  ─────────────────────────────────────────────────────────────
+  claude-inspired                    Tue+Sat   Claude collab
+  mariners-classic                   Mon+Wed   Home uniform
+  mariners-nw-green                  Thu       Alternate uniform
+  mariners-city-connect              Fri       City Connect
+  mariners-steelheads                Sun       Sunday throwback
+  ─────────────────────────────────────────────────────────────
   Today (Friday): mariners-city-connect
 
   Usage: Set-Theme <name>   e.g. Set-Theme mariners-city-connect

@@ -31,6 +31,8 @@ Every team needs exactly 5 `.omp.json` files in `teams/<team-slug>/themes/`:
 | `<slug>-steelheads.omp.json` | Sunday throwback — Negro League tribute |
 | `claude-inspired.omp.json` | Claude collab — keep this one as-is |
 
+The scripts find each theme by the end of its filename (`-classic`, `-nw-green`, `-city-connect`, `-steelheads`), so keep those endings exactly. The prefix can be your slug or your team's nickname. Rename the files you copied from the Mariners; if both sets stay in the folder, the scripts may load the Mariners one.
+
 **Rules for theme files:**
 
 - All hex colors must be **UPPERCASE** (e.g. `#0C2C56`, not `#0c2c56`)

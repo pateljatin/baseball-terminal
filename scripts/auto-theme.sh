@@ -7,20 +7,37 @@
 TEAM="${TEAM:-seattle-mariners}"
 
 # Resolve themes directory (relative to this script's location)
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# zsh leaves BASH_SOURCE unset; there $0 is the sourced file
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 THEME_DIR="$SCRIPT_DIR/../teams/$TEAM/themes"
+
+# Find the team's theme for a role. Files are <prefix>-<role>, except claude-inspired
+_theme_name() {
+  if [ "$1" = "claude-inspired" ]; then
+    echo "$1"
+    return
+  fi
+  local file
+  file=$(command ls -1 "$THEME_DIR" 2>/dev/null | command grep -- "-$1\.omp\.json\$" | command head -n 1)
+  if [ -n "$file" ]; then
+    echo "${file%.omp.json}"
+  else
+    echo "*-$1"
+  fi
+}
 
 # Day-of-week schedule (matches real uniform rotation)
 DAY=$(date +%A)
 case "$DAY" in
-  Monday)    THEME_NAME="mariners-classic" ;;
-  Tuesday)   THEME_NAME="claude-inspired" ;;
-  Wednesday) THEME_NAME="mariners-classic" ;;
-  Thursday)  THEME_NAME="mariners-nw-green" ;;
-  Friday)    THEME_NAME="mariners-city-connect" ;;
-  Saturday)  THEME_NAME="claude-inspired" ;;
-  Sunday)    THEME_NAME="mariners-steelheads" ;;
+  Monday)    THEME_ROLE="classic" ;;
+  Tuesday)   THEME_ROLE="claude-inspired" ;;
+  Wednesday) THEME_ROLE="classic" ;;
+  Thursday)  THEME_ROLE="nw-green" ;;
+  Friday)    THEME_ROLE="city-connect" ;;
+  Saturday)  THEME_ROLE="claude-inspired" ;;
+  Sunday)    THEME_ROLE="steelheads" ;;
 esac
+THEME_NAME=$(_theme_name "$THEME_ROLE")
 
 # Apply the theme
 THEME_PATH="$THEME_DIR/$THEME_NAME.omp.json"
@@ -47,18 +64,19 @@ set-theme() {
 list-themes() {
   echo ""
   echo "  baseball-terminal — $TEAM themes"
-  echo "  ─────────────────────────────────────────────────────"
-  echo "  Name                       Day       Vibe"
-  echo "  ─────────────────────────────────────────────────────"
-  echo "  claude-inspired            Tue+Sat   Terra cotta, warm dark"
-  echo "  mariners-classic           Mon+Wed   Navy + NW Green"
-  echo "  mariners-nw-green          Thu       Deep teal"
-  echo "  mariners-city-connect      Fri       Rush Blue + Gold"
-  echo "  mariners-steelheads        Sun       Steelheads Negro League throwback (black + off-white)"
-  echo "  ─────────────────────────────────────────────────────"
+  echo "  ─────────────────────────────────────────────────────────────"
+  echo "  Name                               Day       Uniform"
+  echo "  ─────────────────────────────────────────────────────────────"
+  printf '  %-34s %-9s %s\n' \
+    "$(_theme_name claude-inspired)" "Tue+Sat" "Claude collab" \
+    "$(_theme_name classic)" "Mon+Wed" "Home uniform" \
+    "$(_theme_name nw-green)" "Thu" "Alternate uniform" \
+    "$(_theme_name city-connect)" "Fri" "City Connect" \
+    "$(_theme_name steelheads)" "Sun" "Sunday throwback"
+  echo "  ─────────────────────────────────────────────────────────────"
   echo "  Today ($DAY): $THEME_NAME"
   echo ""
-  echo "  Usage: set-theme <name>   e.g. set-theme mariners-city-connect"
+  echo "  Usage: set-theme <name>   e.g. set-theme $(_theme_name city-connect)"
   echo ""
 }
 
