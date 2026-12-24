@@ -2,30 +2,31 @@ name: Validate Theme
 
 on:
   pull_request:
-    paths:
-      - 'teams/**'
 
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Find changed team folders
         id: teams
         run: |
-          teams=$(git diff --name-only ${{ github.event.pull_request.base.sha }}..HEAD \
-            | grep '^teams/' \
-            | cut -d'/' -f2 \
-            | sort -u \
-            | grep -v '^$')
+          changed=$(git diff --name-only ${{ github.event.pull_request.base.sha }}..HEAD)
+          # grep exits 1 when no team file changed, which is not a failure
+          teams=$(echo "$changed" | { grep '^teams/' || true; } | cut -d'/' -f2 | sort -u | xargs)
           echo "teams=$teams" >> "$GITHUB_OUTPUT"
 
       - name: Validate theme files
+        env:
+          TEAMS: ${{ steps.teams.outputs.teams }}
         run: |
           status=0
+          [ -n "$TEAMS" ] || echo "No team folders changed; nothing to validate."
 
-          for team in ${{ steps.teams.outputs.teams }}; do
+          for team in $TEAMS; do
             echo "::group::Validating $team"
             theme_dir="teams/$team/themes"
 
