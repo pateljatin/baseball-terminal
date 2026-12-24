@@ -18,7 +18,7 @@ On March 22 the Sunday theme changed from "cream Sunday" to Steelheads to follow
 
 ## How It Works
 
-Your shell profile loads one script every time it starts. The script looks at the day, picks a theme filename, and hands that file to Oh My Posh, which draws the prompt.
+Your shell profile loads one script every time it starts. The script looks at the day, picks a uniform role, finds the team's file for that role, and hands that file to Oh My Posh, which draws the prompt.
 
 The one variable is `TEAM`. It chooses the folder under `teams/`. It defaults to `seattle-mariners`.
 
@@ -36,7 +36,7 @@ The one variable is `TEAM`. It chooses the folder under `teams/`. It defaults to
 It installs Oh My Posh and the Cascadia Code Nerd Font if they are missing, records your team (a user environment variable on Windows, a line in your shell profile on Mac), adds one line to your profile that loads the auto-theme script from your clone, and copies `claude/settings.json` to `~/.claude/` only if you don't already have one.
 
 **You open a new terminal.**
-Profile → `scripts/auto-theme.ps1` or `.sh` → weekday → `teams/$TEAM/themes/<name>.omp.json` → `oh-my-posh init` → prompt.
+Profile → `scripts/auto-theme.ps1` or `.sh` → weekday → role → `teams/$TEAM/themes/*-<role>.omp.json` → `oh-my-posh init` → prompt.
 
 **You type `Set-Theme mariners-city-connect`** (`set-theme` on Mac).
 The script checks that the file exists in your team folder and runs `oh-my-posh init` again with it. It lasts for that shell only.
@@ -67,7 +67,7 @@ Because your profile points into the clone, a `git pull` is all it takes to get 
 
 **The prompt only, not the terminal colors.** Editing Windows Terminal's settings file from a script was fragile. The prompt is the part the project can change safely. `_terminal_background` in each theme records the intended background; it does not set it.
 
-**Folders per team.** Adding a team should mean adding a folder. That is the goal, not yet the reality (see Pitfalls).
+**Folders per team.** Adding a team means adding a folder. The scripts match theme files by how their names end, so each team can use its own prefix.
 
 ## Things That Broke
 
@@ -76,6 +76,8 @@ Because your profile points into the clone, a `git pull` is all it takes to get 
 **A required check that could never report.** `main` required `validate`, but the workflow only ran when `teams/` changed, so documentation pull requests waited forever. Fixing it showed the script would also have failed once it did run: `grep` finding nothing counts as an error under `bash -e`, the shallow checkout lacked the base commit, and two changed teams would have produced a malformed output. The workflow had never run, so nothing had exposed any of it.
 
 **The rename that left a trail.** After Sunday became Steelheads, `KICKOFF.md` kept saying `cream-sunday` for months.
+
+**New teams could not load.** Both scripts had `mariners-` filenames written into them while the contributing guide asked for each team's own prefix. `auto-theme.sh` also located itself through `BASH_SOURCE`, which zsh does not set, so on zsh it looked for themes relative to whatever folder the shell started in.
 
 ## Technologies Unpacked
 
@@ -95,8 +97,7 @@ Because your profile points into the clone, a `git pull` is all it takes to get 
 
 These were found by reading the code and are **not fixed**.
 
-- **A new team won't load as documented.** Both scripts hard-code `mariners-classic`, `mariners-nw-green`, `mariners-city-connect` and `mariners-steelheads`. `CONTRIBUTING.md` says to name files `<slug>-classic.omp.json`. A team that follows it gets "Theme not found" every day except Tuesday and Saturday, and `validate` still passes.
-- **CI checks less than the contributing guide says.** It does not check the filenames or that `claude-inspired.omp.json` is unchanged.
+- **CI checks less than the contributing guide says.** It does not check the filename endings the scripts rely on, or that `claude-inspired.omp.json` is unchanged.
 - **`claude-inspired` carries Mariners navy.** Other teams are told to keep it as is.
 - **The statusline template likely does nothing.** `claude/settings.json` does not mention `ccstatusline` or set the `statusLine` key Claude Code reads, and setup does not install `ccstatusline`.
 - **The web preview shows a path setup never creates** (`~/.baseball-terminal/...`).
@@ -104,6 +105,6 @@ These were found by reading the code and are **not fixed**.
 
 ## What We'd Do Differently
 
-- Name theme files by role only (`classic.omp.json`) inside each team folder, so the scripts never need to know the team.
+- Name theme files by role only (`classic.omp.json`) inside each team folder, so no prefix matching is needed.
 - Keep the weekday schedule in one data file that both scripts and the list command read.
 - Test the "add a team" path with a second team before inviting contributions.
