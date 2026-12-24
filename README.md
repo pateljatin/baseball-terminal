@@ -91,22 +91,22 @@ Keep the folder you clone. Your shell loads the scripts and themes from it, so m
 
 ### **Mac (Zsh)**
 
-Install [Homebrew](https://brew.sh/) first. The setup script stops without it.
+1. Install [Homebrew](https://brew.sh/). The setup script stops without it.
 
-1. Clone the repo:
+2. Clone the repo:
    ```bash
    git clone https://github.com/pateljatin/baseball-terminal.git
    cd baseball-terminal
    ```
 
-2. Run the setup script:
+3. Run the setup script:
    ```bash
    bash setup/mac-setup.sh
    ```
 
-3. Set your terminal font to **CaskaydiaCove Nerd Font** (Terminal: Settings, Profiles, Text, Font. iTerm2: Settings, Profiles, Text, Font).
+4. Set your terminal font to **CaskaydiaCove Nerd Font** (Terminal: Settings, Profiles, Text, Font. iTerm2: Settings, Profiles, Text, Font).
 
-4. Open a new window. You should see a `Theme:` line above your prompt.
+5. Open a new window. You should see a `Theme:` line above your prompt.
 
 The setup scripts install Oh My Posh and a Nerd Font if you don't already have them. If icons show as boxes, check the font step.
 
@@ -170,12 +170,14 @@ Every new terminal session picks the right theme automatically. Override anytime
 
 1. Create a folder: `teams/<team-slug>/` (e.g. `teams/chicago-cubs/`)
 2. Copy `teams/seattle-mariners/` as your starting template
-3. Replace every hex color in the 5 `.omp.json` theme files with your team's palette
+3. Rename the `mariners-` files to your own prefix and recolor those 4 themes with your team's palette. Leave `claude-inspired.omp.json` unchanged
 4. Update `teams/<team-slug>/README.md` with team name, colors, and sources
-5. Set the `TEAM` environment variable and restart:
+5. Run setup again with your team, then open a new window:
    ```powershell
-   $env:TEAM = "chicago-cubs"        # PowerShell
-   export TEAM="chicago-cubs"        # Zsh / Bash
+   .\setup\windows-setup.ps1 -Team chicago-cubs     # Windows
+   ```
+   ```bash
+   bash setup/mac-setup.sh chicago-cubs              # Mac
    ```
 
 Don't modify `scripts/` or `setup/` — they read `TEAM` and find the right theme folder automatically.

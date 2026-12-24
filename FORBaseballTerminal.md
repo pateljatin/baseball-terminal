@@ -88,7 +88,7 @@ Because your profile points into the clone, a `git pull` is all it takes to get 
 - **Oh My Posh:** a prompt engine. A theme is a list of segments (path, git, Node, Python), each with colors and a template. It redraws the prompt; it does not color the rest of the terminal.
 - **Nerd Font:** a normal coding font with extra icon glyphs. Without it the arrows and branch symbols show as boxes.
 - **Shell profile:** a script your shell runs on every start (`$PROFILE`, `.zshrc`, `.bashrc`). That is the whole "automation".
-- **GitHub Actions:** runs the theme checks on pull requests, and runs the Mac setup on a macOS machine when scripts, setup or themes change (`tests/mac-smoke.sh`).
+- **GitHub Actions:** runs the theme checks on pull requests, runs the Mac setup on a macOS machine when scripts, setup or themes change (`tests/mac-smoke.sh`), and loads the PowerShell scripts on Windows.
 
 ## Engineering Lessons
 
@@ -101,6 +101,7 @@ Because your profile points into the clone, a `git pull` is all it takes to get 
 
 These were found by reading the code and are **not fixed**.
 
+- **`claude-inspired` carries Mariners navy.** Every team ships that file unchanged.
 - **The theme is chosen when the shell starts.** A window left open past midnight keeps yesterday's.
 
 ## What We'd Do Differently

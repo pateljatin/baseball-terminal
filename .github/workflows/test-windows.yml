@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/**'
       - 'setup/**'
+      - 'teams/**'
       - '.github/workflows/test-windows.yml'
 
 jobs:
@@ -30,5 +31,8 @@ jobs:
         run: |
           function oh-my-posh { '$null' }
           . .\scripts\auto-theme.ps1
-          if (-not (Test-Path $ThemePath)) { Write-Host "No theme file for today: $ThemePath"; exit 1 }
+          foreach ($role in $ThemeMap.Values) {
+            $file = Join-Path $ThemeDir "$(Get-ThemeName $role).omp.json"
+            if (-not (Test-Path $file)) { Write-Host "No theme file for $role"; exit 1 }
+          }
           List-Themes

@@ -58,7 +58,12 @@ if ! grep -q "auto-theme.sh" "$PROFILE_FILE" 2>/dev/null; then
   echo "$SOURCE_LINE" >> "$PROFILE_FILE"
   echo "  Added auto-theme to $PROFILE_FILE"
 else
-  echo "  auto-theme already in $PROFILE_FILE."
+  # Replace the old line so re-running with another team or folder takes effect
+  TMP_FILE="$(mktemp)"
+  awk -v line="$SOURCE_LINE" '/^export TEAM=.*auto-theme\.sh/ { print line; next } { print }' "$PROFILE_FILE" > "$TMP_FILE"
+  cat "$TMP_FILE" > "$PROFILE_FILE"
+  rm "$TMP_FILE"
+  echo "  Updated auto-theme in $PROFILE_FILE"
 fi
 
 # Step 5: Copy Claude Code statusline config
@@ -71,7 +76,7 @@ if [ ! -f "$CLAUDE_SETTINGS" ]; then
   cp "$SOURCE_SETTINGS" "$CLAUDE_SETTINGS"
   echo "  Copied settings.json to $CLAUDE_SETTINGS"
 else
-  echo "  $CLAUDE_SETTINGS already exists — skipping (back up and re-run to overwrite)."
+  echo "  $CLAUDE_SETTINGS already exists — left as is. To add the statusline, copy the statusLine block from claude/settings.json."
 fi
 
 echo ""

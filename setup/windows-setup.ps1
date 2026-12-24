@@ -19,9 +19,9 @@ if (-not (Get-Command oh-my-posh -ErrorAction SilentlyContinue)) {
 
 # Step 2: Check for Nerd Font (Cascadia Code NF)
 Write-Host "[2/5] Checking Nerd Font..." -ForegroundColor Yellow
-$FontInstalled = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts" -ErrorAction SilentlyContinue) |
+$FontInstalled = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts", "HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts" -ErrorAction SilentlyContinue) |
   Get-Member -MemberType NoteProperty |
-  Where-Object { $_.Name -like "*Cascadia*Nerd*" }
+  Where-Object { $_.Name -like "*Cascadia*Nerd*" -or $_.Name -like "*CaskaydiaCove*" }
 if (-not $FontInstalled) {
   Write-Host "  Installing Cascadia Code NF via Oh My Posh..."
   oh-my-posh font install CascadiaCode
@@ -62,7 +62,7 @@ if (-not (Test-Path $ClaudeSettings)) {
   Copy-Item $SourceSettings $ClaudeSettings
   Write-Host "  Copied settings.json to $ClaudeSettings"
 } else {
-  Write-Host "  $ClaudeSettings already exists — skipping (back up and re-run to overwrite)."
+  Write-Host "  $ClaudeSettings already exists — left as is. To add the statusline, copy the statusLine block from claude\settings.json."
 }
 
 Write-Host "`n=== Setup complete! ===" -ForegroundColor Green
