@@ -33,7 +33,7 @@ TASK 1 — Update README.md
     - mariners-classic.omp.json    (bg: #080f1f, primary: #0C2C56, secondary: #005C5C)
     - mariners-city-connect.omp.json (bg: #0a0f1a, primary: #1B3A8C, secondary: #D4A017)
     - mariners-nw-green.omp.json   (bg: #001f1f, primary: #005C5C, secondary: #003f3f)
-    - mariners-cream-sunday.omp.json (bg: #2a2515, primary: #3a3220, secondary: #005C5C)
+    - mariners-steelheads.omp.json  (bg: #1A1A1A, primary: #2D2D2D, secondary: #111111)
 
     TASK 3 — Create teams/seattle-mariners/README.md
     Mariners-specific install guide: prerequisites, clone steps, run windows-setup.ps1
@@ -42,7 +42,7 @@ TASK 1 — Update README.md
 
     TASK 4 — Create scripts/auto-theme.ps1 (Windows PowerShell)
     - Reads $env:TEAM variable (default: seattle-mariners if not set)
-    - Selects theme by day: Friday=city-connect, Sunday=cream-sunday, Monday=classic,
+    - Selects theme by day: Friday=city-connect, Sunday=steelheads, Monday=classic,
       Tuesday=claude-inspired, Wednesday=classic, Thursday=nw-green, Saturday=claude-inspired
       - Points to ~/.baseball-terminal/themes/$theme.omp.json
       - Includes Set-Theme function for manual override
