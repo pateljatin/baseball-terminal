@@ -27,7 +27,8 @@ _theme_name() {
 }
 
 # Day-of-week schedule (matches real uniform rotation)
-DAY=$(date +%A)
+# LC_ALL=C keeps day names in English, which the list below expects
+DAY=$(LC_ALL=C date +%A)
 case "$DAY" in
   Monday)    THEME_ROLE="classic" ;;
   Tuesday)   THEME_ROLE="claude-inspired" ;;
@@ -83,8 +84,12 @@ list-themes() {
 # Tab-completion for set-theme — works in both Zsh and Bash
 if [ -n "$ZSH_VERSION" ]; then
   _set_theme_completions() {
-    compadd $(ls "$THEME_DIR"/*.omp.json 2>/dev/null | xargs -n1 basename | sed 's/\.omp\.json$//')
+    compadd $(command ls "$THEME_DIR"/*.omp.json 2>/dev/null | xargs -n1 basename | sed 's/\.omp\.json$//')
   }
+  # A stock macOS .zshrc has not loaded the completion system, so compdef is missing
+  if ! command -v compdef >/dev/null 2>&1; then
+    autoload -Uz compinit && compinit -i
+  fi
   compdef _set_theme_completions set-theme
 elif [ -n "$BASH_VERSION" ]; then
   _set_theme_completions() {

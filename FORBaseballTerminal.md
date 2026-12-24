@@ -79,12 +79,14 @@ Because your profile points into the clone, a `git pull` is all it takes to get 
 
 **New teams could not load.** Both scripts had `mariners-` filenames written into them while the contributing guide asked for each team's own prefix. `auto-theme.sh` also located itself through `BASH_SOURCE`, which zsh does not set, so on zsh it looked for themes relative to whatever folder the shell started in.
 
+**Every new Mac window printed an error.** A stock macOS `.zshrc` never loads zsh's completion system, so `compdef` did not exist. Separately, a non-English locale made `date` return day names the schedule did not recognize. Both showed up the first time the setup ran on a real Mac in GitHub Actions.
+
 ## Technologies Unpacked
 
 - **Oh My Posh:** a prompt engine. A theme is a list of segments (path, git, Node, Python), each with colors and a template. It redraws the prompt; it does not color the rest of the terminal.
 - **Nerd Font:** a normal coding font with extra icon glyphs. Without it the arrows and branch symbols show as boxes.
 - **Shell profile:** a script your shell runs on every start (`$PROFILE`, `.zshrc`, `.bashrc`). That is the whole "automation".
-- **GitHub Actions:** runs the theme checks on pull requests.
+- **GitHub Actions:** runs the theme checks on pull requests, and runs the Mac setup on a macOS machine when scripts, setup or themes change (`tests/mac-smoke.sh`).
 
 ## Engineering Lessons
 
