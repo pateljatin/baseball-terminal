@@ -19,9 +19,12 @@ if (-not (Get-Command oh-my-posh -ErrorAction SilentlyContinue)) {
 
 # Step 2: Check for Nerd Font (Cascadia Code NF)
 Write-Host "[2/5] Checking Nerd Font..." -ForegroundColor Yellow
-$FontInstalled = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts", "HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts" -ErrorAction SilentlyContinue) |
-  Get-Member -MemberType NoteProperty |
-  Where-Object { $_.Name -like "*Cascadia*Nerd*" -or $_.Name -like "*CaskaydiaCove*" }
+# Fonts are listed per machine (HKLM) and per user (HKCU); check the names in both
+$FontKeys = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts",
+            "HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+$FontInstalled = Get-ItemProperty $FontKeys -ErrorAction SilentlyContinue |
+  ForEach-Object { $_.PSObject.Properties.Name } |
+  Where-Object { $_ -like "*Cascadia*Nerd*" -or $_ -like "*CaskaydiaCove*" }
 if (-not $FontInstalled) {
   Write-Host "  Installing Cascadia Code NF via Oh My Posh..."
   oh-my-posh font install CascadiaCode
@@ -42,8 +45,8 @@ $SourceLine = ". `"$RepoRoot\scripts\auto-theme.ps1`""
 if (-not (Test-Path $PROFILE)) {
   New-Item -Path $PROFILE -ItemType File -Force | Out-Null
 }
-$ProfileContent = Get-Content $PROFILE -Raw -ErrorAction SilentlyContinue
-if ($ProfileContent -notlike "*auto-theme.ps1*") {
+# Select-String gives a true/false answer even when the profile is empty
+if (-not (Select-String -Path $PROFILE -Pattern "auto-theme.ps1" -SimpleMatch -Quiet)) {
   Add-Content -Path $PROFILE -Value "`n# baseball-terminal auto-theme`n$SourceLine"
   Write-Host "  Added auto-theme to $PROFILE"
 } else {
