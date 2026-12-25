@@ -50,7 +50,10 @@ if [ "$SHELL_NAME" = "zsh" ]; then
 elif [ "$SHELL_NAME" = "bash" ]; then
   # A Mac Terminal window starts a login shell, which reads .bash_profile, not .bashrc
   PROFILE_FILE="$HOME/.bash_profile"
-  if [ ! -f "$PROFILE_FILE" ] && [ -f "$HOME/.profile" ]; then
+  # Bash reads only the first of these that exists, so use the one already there
+  if [ ! -f "$PROFILE_FILE" ] && [ -f "$HOME/.bash_login" ]; then
+    PROFILE_FILE="$HOME/.bash_login"
+  elif [ ! -f "$PROFILE_FILE" ] && [ -f "$HOME/.profile" ]; then
     # Creating .bash_profile would stop bash reading .profile, so load it from here
     echo '[ -f "$HOME/.profile" ] && . "$HOME/.profile"' > "$PROFILE_FILE"
   fi

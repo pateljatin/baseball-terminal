@@ -51,6 +51,13 @@ check "bash login shell loads a theme" '^Theme: ' env HOME="$BASH_HOME" SHELL=/b
 check "bash keeps .profile" 'kept' env HOME="$BASH_HOME" SHELL=/bin/bash bash -lic 'echo "$FROM_PROFILE"'
 rm -rf "$BASH_HOME"
 
+BASH_HOME="$(mktemp -d)"
+echo 'export FROM_LOGIN=kept' > "$BASH_HOME/.bash_login"
+env HOME="$BASH_HOME" SHELL=/bin/bash bash "$REPO/setup/mac-setup.sh" >/dev/null 2>&1
+check "bash .bash_login loads a theme" '^Theme: ' env HOME="$BASH_HOME" SHELL=/bin/bash bash -lic 'true'
+check "bash keeps .bash_login" 'kept' env HOME="$BASH_HOME" SHELL=/bin/bash bash -lic 'echo "$FROM_LOGIN"'
+rm -rf "$BASH_HOME"
+
 # Every theme must render a prompt
 for f in "$REPO"/teams/seattle-mariners/themes/*.omp.json; do
   check "renders $(basename "$f")" '.' oh-my-posh print primary --config "$f"

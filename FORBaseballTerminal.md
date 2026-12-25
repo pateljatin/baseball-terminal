@@ -83,6 +83,8 @@ Because your profile points into the clone, a `git pull` is all it takes to get 
 
 **Windows setup did not run on the built-in PowerShell.** PowerShell 5.1 reads a file without a byte-order mark in the old Windows code page, where part of a long dash turns into a quotation mark. Keep the `.ps1` files saved as UTF-8 with BOM.
 
+**Fresh machines were never set up.** On Windows, a new empty profile made the "already added?" check answer yes, so setup reported success and added nothing. On Mac, bash users had the line written to `.bashrc`, which a new Terminal window does not read. Both only show on a machine that has never run setup, so CI now runs setup on fresh Windows and Mac machines.
+
 ## Technologies Unpacked
 
 - **Oh My Posh:** a prompt engine. A theme is a list of segments (path, git, Node, Python), each with colors and a template. It redraws the prompt; it does not color the rest of the terminal.
