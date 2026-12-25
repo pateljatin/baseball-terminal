@@ -35,7 +35,9 @@ echo "[3/5] Checking Nerd Font..."
 if ! fc-list 2>/dev/null | grep -qi "CaskaydiaCove" && \
    ! system_profiler SPFontsDataType 2>/dev/null | grep -qi "CaskaydiaCove"; then
   echo "  Installing CaskaydiaCove NF via Oh My Posh..."
-  oh-my-posh font install CascadiaCode
+  # A failed download should not stop the rest of setup
+  oh-my-posh font install CascadiaCode ||
+    echo "  Font download failed. To retry: oh-my-posh font install CascadiaCode"
 else
   echo "  CaskaydiaCove NF already installed."
 fi
@@ -46,7 +48,15 @@ SHELL_NAME="$(basename "$SHELL")"
 if [ "$SHELL_NAME" = "zsh" ]; then
   PROFILE_FILE="$HOME/.zshrc"
 elif [ "$SHELL_NAME" = "bash" ]; then
-  PROFILE_FILE="$HOME/.bashrc"
+  # A Mac Terminal window starts a login shell, which reads .bash_profile, not .bashrc
+  PROFILE_FILE="$HOME/.bash_profile"
+  # Bash reads only the first of these that exists, so use the one already there
+  if [ ! -f "$PROFILE_FILE" ] && [ -f "$HOME/.bash_login" ]; then
+    PROFILE_FILE="$HOME/.bash_login"
+  elif [ ! -f "$PROFILE_FILE" ] && [ -f "$HOME/.profile" ]; then
+    # Creating .bash_profile would stop bash reading .profile, so load it from here
+    echo '[ -f "$HOME/.profile" ] && . "$HOME/.profile"' > "$PROFILE_FILE"
+  fi
 else
   PROFILE_FILE="$HOME/.profile"
 fi

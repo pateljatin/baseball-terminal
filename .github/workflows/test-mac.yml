@@ -22,3 +22,19 @@ jobs:
 
       - name: Open shells and check themes
         run: bash tests/mac-smoke.sh
+
+      # A picture of what Terminal shows, for a person to look at. It never fails the job.
+      - name: Screenshot Terminal
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          swift tests/mac-screenshot.swift "$RUNNER_TEMP/baseball-shot.terminal" "$GITHUB_WORKSPACE"
+          open "$RUNNER_TEMP/baseball-shot.terminal"
+          sleep 20
+          screencapture -x "$RUNNER_TEMP/terminal.png"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-terminal
+          path: ${{ runner.temp }}/terminal.png
