@@ -35,7 +35,9 @@ echo "[3/5] Checking Nerd Font..."
 if ! fc-list 2>/dev/null | grep -qi "CaskaydiaCove" && \
    ! system_profiler SPFontsDataType 2>/dev/null | grep -qi "CaskaydiaCove"; then
   echo "  Installing CaskaydiaCove NF via Oh My Posh..."
-  oh-my-posh font install CascadiaCode
+  # A failed download should not stop the rest of setup
+  oh-my-posh font install CascadiaCode ||
+    echo "  Font download failed. To retry: oh-my-posh font install CascadiaCode"
 else
   echo "  CaskaydiaCove NF already installed."
 fi
