@@ -6,6 +6,7 @@ on:
       - 'scripts/**'
       - 'setup/**'
       - 'teams/**'
+      - 'tests/**'
       - '.github/workflows/test-windows.yml'
 
 jobs:
@@ -36,3 +37,13 @@ jobs:
             if (-not (Test-Path $file)) { Write-Host "No theme file for $role"; exit 1 }
           }
           List-Themes
+
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the Windows setup script and open new shells
+        shell: powershell
+        run: .\tests\windows-smoke.ps1
