@@ -43,6 +43,14 @@ check "setup rerun switches team" '^Theme: ' zsh -ic 'true'
 check "setup rerun uses the new team" 'test-team-steelheads' zsh -ic 'list-themes'
 bash "$REPO/setup/mac-setup.sh" seattle-mariners >/dev/null 2>&1
 
+# A bash user's new Terminal window is a login shell
+BASH_HOME="$(mktemp -d)"
+echo 'export FROM_PROFILE=kept' > "$BASH_HOME/.profile"
+env HOME="$BASH_HOME" SHELL=/bin/bash bash "$REPO/setup/mac-setup.sh" >/dev/null 2>&1
+check "bash login shell loads a theme" '^Theme: ' env HOME="$BASH_HOME" SHELL=/bin/bash bash -lic 'true'
+check "bash keeps .profile" 'kept' env HOME="$BASH_HOME" SHELL=/bin/bash bash -lic 'echo "$FROM_PROFILE"'
+rm -rf "$BASH_HOME"
+
 # Every theme must render a prompt
 for f in "$REPO"/teams/seattle-mariners/themes/*.omp.json; do
   check "renders $(basename "$f")" '.' oh-my-posh print primary --config "$f"

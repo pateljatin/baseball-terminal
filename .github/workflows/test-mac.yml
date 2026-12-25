@@ -28,7 +28,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: |
-          swift tests/mac-screenshot.swift "$RUNNER_TEMP/baseball-shot.terminal"
+          swift tests/mac-screenshot.swift "$RUNNER_TEMP/baseball-shot.terminal" "$GITHUB_WORKSPACE"
           open "$RUNNER_TEMP/baseball-shot.terminal"
           sleep 20
           screencapture -x "$RUNNER_TEMP/terminal.png"

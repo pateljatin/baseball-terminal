@@ -12,7 +12,8 @@ let profile: [String: Any] = [
   "Font": try NSKeyedArchiver.archivedData(withRootObject: font, requiringSecureCoding: false),
   "columnCount": 100,
   "rowCount": 30,
-  "CommandString": "cd ~ && clear && list-themes",
+  // the runner account uses bash, so start zsh, the macOS default, in the given folder
+  "CommandString": "cd '\(CommandLine.arguments[2])' && clear && SHELL=/bin/zsh exec /bin/zsh -ic 'list-themes; exec /bin/zsh -i'",
   "RunCommandAsShell": false,
 ]
 let data = try PropertyListSerialization.data(fromPropertyList: profile, format: .xml, options: 0)
